@@ -140,26 +140,26 @@ hw_mute_ch:
 
 /* d0.b = reg, d1.b = data (d0-d1 / a0 破壊想定) */
 set_fm:
-        lea     0xE90001, %a0           | %a0 = OPM_ADDR, 2(%a0) = OPM_DATA
+    lea     OPM_ADDR, %a0           | %a0 = OPM_ADDR, 2(%a0) = OPM_DATA
 
 1:
-        tst.b   2(%a0)                  | 前の処理のBUSY解除待ち (bit7=BUSY)
-        bmi.s   1b                      | Nフラグ=1 (BUSY中) なら 1: へ戻る
+    tst.b   2(%a0)                  | 前の処理のBUSY解除待ち (bit7=BUSY)
+    bmi.s   1b                      | Nフラグ=1 (BUSY中) なら 1: へ戻る
 
-        move.b  %d0, (%a0)              | レジスタ番号(アドレス)書き込み
-        tst.b   2(%a0)                  | X68030等 高速機向け：アドレス後の遅延
+    move.b  %d0, (%a0)              | レジスタ番号(アドレス)書き込み
+    tst.b   2(%a0)                  | X68030等 高速機向け：アドレス後の遅延
 
-        move.b  %d1, 2(%a0)             | データ書き込み
+    move.b  %d1, 2(%a0)             | データ書き込み
 
-        | データ書き込み直後にBUSYフラグが立つまでのタイムラグ吸収 (高速機対策)
-        tst.b   2(%a0)                  | ダミーリード1回目
-        tst.b   2(%a0)                  | ダミーリード2回目
+    | データ書き込み直後にBUSYフラグが立つまでのタイムラグ吸収 (高速機対策)
+    tst.b   2(%a0)                  | ダミーリード1回目
+    tst.b   2(%a0)                  | ダミーリード2回目
 
 2:
-        tst.b   2(%a0)                  | 書き込み完了(BUSY解除)待ち
-        bmi.s   2b                      | Nフラグ=1 なら 2: へ戻る
+    tst.b   2(%a0)                  | 書き込み完了(BUSY解除)待ち
+    bmi.s   2b                      | Nフラグ=1 なら 2: へ戻る
 
-        rts
+    rts
 
 /* 入力: d0.b = ch (0..7), d1.b = inst_id */
 opm_apply_inst_ch:
