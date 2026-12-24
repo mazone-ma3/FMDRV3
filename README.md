@@ -7,4 +7,8 @@ Gemini/Grok(一部)と作成した1/60s前提のサウンドドライバです�
 
 ・[X68000](X68K)(68000) elf2x68k使用
 
+・[TOWNS16](TOWNS16)(80386-16bit) gcc-16使用
+
+・[TOWNS32](TOWNS32)(80386-32bit) djgpp + TOWNS-gcc クロス開発環境使用 (C言語)
+
 仕様・構想については[spec.txt](spec.txt)を参照してください。
