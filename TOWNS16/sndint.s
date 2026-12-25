@@ -2,6 +2,7 @@
     .text
     .global _startint
 	.extern snd_update
+	.extern set_fm
 
 _startint:
     cli
@@ -17,11 +18,17 @@ _startint:
     inb     $0x02, %al
     andb    $0x7F, %al              /* 0b01111111 */
     outb    %al, $0x02
+	outb	%al, %dx	# 1μ秒ウェイト
+	cmc
+	cmc
 
     /* スレーブPIC (0x0012): bit5 (IRQ13: 音源) をクリア */
     inb     $0x12, %al
     andb    $0xDF, %al              /* 0b11011111 */
     outb    %al, $0x12
+	outb	%al, %dx	# 1μ秒ウェイト
+	cmc
+	cmc
 
     /* 3. FM音源 (YM2612) のタイマ設定 */
     /* Timer B カウンタ値設定 (Reg 0x26) */
@@ -88,26 +95,16 @@ fm_isr:
 write_fm0:
     pushw   %dx
     pushw   %ax
-    movw    $0x04D8, %dx
-1:
-    inb     %dx, %al
-    testb   $0x80, %al              /* bit7: BUSYフラグ待ち */
-    jnz     1b
 
-    movb    %ah, %al
-    outb    %al, %dx                /* アドレスレジスタ0 (0x04D8) へ出力 */
+	movb	%al,%dl
+	movb	$0,%al
 
-    movw    $0x04D8, %dx
-2:
-    inb     %dx, %al
-    testb   $0x80, %al
-    jnz     2b
+	call	set_fm
 
     popw    %ax
-    movw    $0x04DA, %dx
-    outb    %al, %dx                /* データレジスタ0 (0x04DA) へ出力 */
     popw    %dx
-    ret
+
+	ret
 
 tick_count:
     .word   0
