@@ -22,7 +22,7 @@
 void _iocs_g_clr_on(void) {
 	register long rd0 asm ("d0");
 dum0:	rd0 = 0x90;
-asm volatile(
+__asm volatile(
 	"trap #15\n"
 	:			/* 値が返るレジスタ変数 */
 	:"d"(rd0)	/* 引数として使われるレジスタ変数 */
@@ -32,7 +32,7 @@ asm volatile(
 void _iocs_b_curoff(void) {
 	register long rd0 asm ("d0");
 dum1:	rd0 = 0x1f;
-asm volatile(
+__asm volatile(
 	"trap #15\n"
 	:			/* 値が返るレジスタ変数 */
 	:"d"(rd0)	/* 引数として使われるレジスタ変数 */
@@ -42,7 +42,7 @@ asm volatile(
 void _iocs_b_curon(void) {
 	register long rd0 asm ("d0");
 dum2:	rd0 = 0x1e;
-asm volatile(
+__asm volatile(
 	"trap #15\n"
 	:			/* 値が返るレジスタ変数 */
 	:"d"(rd0)	/* 引数として使われるレジスタ変数 */
@@ -54,7 +54,7 @@ void _iocs_crtmod(int mode) {
 	register long rd0 asm ("d0");
 dum3:	rd1 = mode;
 	rd0 = 0x10;
-asm volatile(
+__asm volatile(
 	"trap #15\n"
 	:			/* 値が返るレジスタ変数 */
 	:"d"(rd0),"d"(rd1)	/* 引数として使われるレジスタ変数 */
@@ -66,7 +66,7 @@ void _iocs_b_super(int mode) {
 	register long rd0 asm ("d0");
 dum4:	ra1 = mode;
 	rd0 = 0x81;
-asm volatile(
+__asm volatile(
 	"trap #15\n"
 	:			/* 値が返るレジスタ変数 */
 	:"d"(rd0),"d"(ra1)	/* 引数として使われるレジスタ変数 */
@@ -78,10 +78,24 @@ int _iocs_bitsns(int no) {
 	register long rd0 asm ("d0");
 dum5:	rd1 = no;
 	rd0 =0x04;
-asm volatile(
+__asm volatile(
 	"trap #15\n"
-			:"=d"(rd0)	/* 値が返るレジスタ変数 */
+	:"=d"(rd0)	/* 値が返るレジスタ変数 */
 	:"d"(rd0),"d"(rd1)	/* 引数として使われるレジスタ変数 */
+);
+	return rd0;
+}
+
+int _iocs_opmintst(void  (* func)(void)) {
+	register long ra1 asm ("a1");
+	register long rd0 asm ("d0");
+dum5:
+	ra1= (long)func;
+	rd0 =0x6a;
+__asm volatile(
+	"trap #15\n"
+	:"=d"(rd0)	/* 値が返るレジスタ変数 */
+	:"d"(ra1),"d"(rd0)	/* 引数として使われるレジスタ変数 */
 );
 	return rd0;
 }
@@ -169,6 +183,20 @@ void wait(int j) {
 void snd_init_rel(const uint8_t *song_data);
 void snd_update();
 extern const uint8_t song_test[];
+void set_fm(void);
+
+void write_fm(uint8_t regi, uint8_t data)
+{
+	register long rd0 asm ("d0") = regi;
+	register long rd1 asm ("d1") = data;
+__asm volatile(
+	"bsr	set_fm\n"
+	://"=d"(rd0)	/* 値が返るレジスタ変数 */
+	:"d"(rd0),"d"(rd1)	/* 引数として使われるレジスタ変数 */
+);
+}
+
+
 //void snd_fade(uint8_t speed, uint8_t max_att);
 
 
@@ -189,6 +217,27 @@ void paint_text(unsigned short color)
 	}
 }
 
+void  __attribute__((interrupt)) int_fm(void)
+{
+	unsigned char i, j, no, ch;
+	unsigned char data;
+
+	write_fm(0x14, 0x2a);
+	snd_update();
+}
+
+
+int init_int(void)
+{
+	int ret = 0;
+	/* 割り込み off */
+	__asm volatile("ori.w	#0x0700,%sr\n");
+	ret = _iocs_opmintst(int_fm);
+	/* 割り込み on */
+	__asm volatile("andi.w	#0x0f8ff,%sr\n");
+	return ret;
+}
+
 int	main(int argc,char **argv){
 //	unsigned char fadeflag = 0;
 	int i = 0;
@@ -204,26 +253,32 @@ dum:	_iocs_b_super(0);		/* スーパーバイザモード 最適化防止にラベルを付ける */
 
 	paint_text(0x3333);
 
+
+	write_fm(0x12, 191);
+	init_int();
+	write_fm(0x14, 0x2a);
+
+
 #ifdef DEBUG2
 //	for(;;)
 #endif
 //		main2();
 
 
-	for(i = 0; i < 500; ++i){
+//	for(i = 0; i < 500; ++i){
 //		vram_put_hex8(0, 1, i++, VRAM_ATTR_DEF);
 //		while(!(inp(0xa0) & 0x20));
 //		while((inp(0xa0) & 0x20));
 		wait_vsync();
-		snd_update();
+//		snd_update();
 //		dbg_draw_channels();
-	}
+//	}
 
 //	snd_fade(4,15);
 
 	for(;;){
 		wait_vsync();
-		snd_update();
+//		snd_update();
 	}
 
 //	clear(3);

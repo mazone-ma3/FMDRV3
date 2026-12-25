@@ -20,6 +20,7 @@
     .global snd_init_rel
     .global snd_stop
     .global snd_update
+	.global set_fm
 
     .include "key68.inc"
     .include "tone.inc"

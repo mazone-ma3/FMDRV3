@@ -375,13 +375,14 @@ void main_c(void) {
     if (fm_timer_init_and_start(199) != 0) {
         while (1) {
             __asm__ volatile ("hlt");
-			dbg_draw_channels();
         }
     }
 
     // メインループ
     while (1) {
-        __asm__ volatile ("hlt");
+//        __asm__ volatile ("hlt");
+		while(!(inp(0xa0) & 0x20));
+		while((inp(0xa0) & 0x20));
 		dbg_draw_channels();
     }
 }
