@@ -16,6 +16,10 @@ _startint:
     /* 2. 8259A PIC のマスク解除 (IRQ 7 カスケード と IRQ 13 音源) */
     /* マスタPIC (0x0002): bit7 (IRQ7: スレーブ接続) をクリア */
     inb     $0x02, %al
+	outb	%al, %dx	# 1μ秒ウェイト
+	cmc
+	cmc
+
     andb    $0x7F, %al              /* 0b01111111 */
     outb    %al, $0x02
 	outb	%al, %dx	# 1μ秒ウェイト
@@ -24,6 +28,10 @@ _startint:
 
     /* スレーブPIC (0x0012): bit5 (IRQ13: 音源) をクリア */
     inb     $0x12, %al
+	outb	%al, %dx	# 1μ秒ウェイト
+	cmc
+	cmc
+
     andb    $0xDF, %al              /* 0b11011111 */
     outb    %al, $0x12
 	outb	%al, %dx	# 1μ秒ウェイト
