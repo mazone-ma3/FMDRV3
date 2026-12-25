@@ -112,12 +112,16 @@ void snd_init_rel(const uint8_t *song_data);
 void snd_update();
 extern const uint8_t song_test[];
 
+void _startint();
+
 void main_c(void)
 {
 	outp(0x4ec, 0x40); //(inp(0x4ec) | 0x40) & 0xc0);
 	outp(0x4d5, 0x02);
 
 	snd_init_rel(song_test);
+
+	_startint();
 
 //	vram_putc(0, 0, '?', VRAM_ATTR_DEF);
 
@@ -127,7 +131,7 @@ void main_c(void)
 //		while(!(inp(0xa0) & 0x20));
 //		while((inp(0xa0) & 0x20));
 		wait_vsync();
-		snd_update();
+//		snd_update();
 //		dbg_draw_channels();
 	}
 }

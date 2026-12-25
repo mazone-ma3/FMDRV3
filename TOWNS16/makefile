@@ -25,7 +25,7 @@ DISK_IMG   = $(BUILD)/sndtwns.xdf
 IPL_SRC    = $(SRC)/townsipl.s
 APP_C_SRCS = $(SRC)/main.c $(SRC)/song_test.c
 # $(SRC)/sound_logic.c
-APP_S_SRCS = $(SRC)/start.s $(SRC)/snddrvtw.s
+APP_S_SRCS = $(SRC)/start.s $(SRC)/snddrvtw.s $(SRC)/sndint.s
 # $(SRC)/sound_drv.s
 
 APP_OBJS   = $(patsubst $(SRC)/%.s,$(BUILD)/%.o,$(APP_S_SRCS)) \
