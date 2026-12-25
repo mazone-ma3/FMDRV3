@@ -292,7 +292,7 @@ dbg_draw_channels:
 	.global set_fm
 	.global fm_ext_enabled
 
-	.include "PSGTONE.INC"
+	.include "SSGTONE.INC"
 	.include "KEY98.INC"
 
 /* ------------------------------------------------------------------
