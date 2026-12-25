@@ -13,4 +13,6 @@ License: MIT-0（表記不要・改造自由の叩き台）
 
 ・[TOWNS32](TOWNS32)(80386-32bit) djgpp + TOWNS-gcc クロス開発環境使用 (C言語)
 
+・[MSX](MSX)(Z80) llvm-z80使用
+
 仕様・構想については[spec.txt](spec.txt)を参照してください。
