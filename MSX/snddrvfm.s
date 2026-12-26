@@ -29,7 +29,7 @@ CH_LEN:         .byte   6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 ; 12B
 CH_INST:        .byte   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ; 12B
 CH_VOL:         .byte   14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14 ; 12B
 
-PSG_MIXER:      .byte   0x3F            ; R#7 シャドウ（bit0..2: PSG tone A..C 0=有効）
+PSG_MIXER:      .byte   0xBF            ; R#7 シャドウ（bit0..2: PSG tone A..C 0=有効）
 FADE_MODE:      .byte   0               ; 0=なし, 1=フェード中, 2=完了
 FADE_SPEED:     .byte   1
 FADE_TIMER:     .byte   0
@@ -979,7 +979,7 @@ work_init_template:
         .byte   6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 ; CH_LEN (12B)
         .byte   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ; CH_INST (12B)
         .byte   14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14 ; CH_VOL (12B)
-        .byte   0xbF                    ; PSG_MIXER (1B)
+        .byte   0xBF                    ; PSG_MIXER (1B)
         .byte   0                       ; FADE_MODE (1B)
         .byte   1                       ; FADE_SPEED (1B)
         .byte   0                       ; FADE_TIMER (1B)
