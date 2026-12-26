@@ -2,19 +2,26 @@
 //#iinclude <stdlib.h>
 //#include <conio.h>
 
+#include <stddef.h>
+#include <stdint.h>
+
 extern void snd_init(void);
 extern void snd_init_rel(void);
 extern void snd_update(void);
-extern unsigned short song_test;
+extern const uint8_t song_test[];
+extern void snd_fade(void);
+extern void snd_stop(void);
+extern void  _hw_mute_all(void);
 
 #define jiffy ((volatile unsigned char *)0xfc9e)
 
 #define DI() __asm__ volatile("di\n\t")
 #define EI() __asm__ volatile("ei\n\t")
 
-unsigned char INTWORK[5] = {0,0,0,0,0};
-unsigned char vdps0;
+unsigned char INTWORK[5] = {0,0,0,0,0};	// 割り込みベクタ保存
+unsigned char vdps0;	// VDPステータス保存
 
+/* VSYNC割り込み本体 1/60s */
 void intvsync(void)
 {
 __asm__ volatile(
@@ -79,6 +86,7 @@ __asm__ volatile(
 );
 }
 
+/* 割り込み登録 */
 void set_int(void)
 {
 __asm__ volatile(
@@ -97,6 +105,7 @@ __asm__ volatile(
 );
 }
 
+/* 割り込み登録 FAR CALL(DOS時) */
 void set_int2(void)
 {
 __asm__ volatile(
@@ -133,7 +142,7 @@ __asm__ volatile(
 );
 }
 
-
+/* 割り込み解除 */
 void reset_int(void)
 {
 	EI();
@@ -158,6 +167,7 @@ __asm__ volatile(
 );
 }
 
+// 1文字出力(DOS)
 void dos_putchar(char c) {
 //    c; /* 未使用警告回避用（環境に応じて調整） */
 	register unsigned char re __asm__("e") = c;
@@ -181,6 +191,7 @@ __asm__ volatile(
 );
 }
 
+/* 文字列出力 */
 void puts(const char *s) {
     while (*s) {
         if (*s == '\n') {
@@ -190,7 +201,7 @@ void puts(const char *s) {
     }
 }
 
-
+/* OPLL有効化 */
 __attribute__((noinline)) void enable_opll(unsigned char slot)
 {
 	register unsigned char rd __asm__("d") = slot;
@@ -220,6 +231,7 @@ __asm__ volatile(
 );
 }
 
+/* 文字列比較 */
 int strcmp(const char *s1, const char *s2) {
     while (*s1 != '\0' && *s1 == *s2) {
         s1++;
@@ -235,6 +247,7 @@ unsigned char i, j, k, l, opll_mode = 0, cpu; //, opll_slot = 0;
 
 extern unsigned char opll_slot;
 
+/* スロット読み込み */
 __attribute__((noinline)) unsigned char read_slot(unsigned char slot, unsigned short adr)
 {
 	register unsigned char ra __asm__("a") = slot;
@@ -254,6 +267,7 @@ __asm__ volatile(
 	return ra;
 }
 
+/* OPLLスロット検索 */
 void play_bgm(void)
 {
 //	DI();
@@ -326,37 +340,91 @@ void play_bgm(void)
 	}
 }
 
+/* 演奏開始 */
+void start_bgm(const uint8_t song[])
+{
+	register short rhl __asm("hl") = (short)song;
+//	rhl = *(volatile unsigned short *)(song_test);
+//	snd_init();
+	DI();
+
+__asm__ volatile(
+//	";ld	hl,_song_test\n\t"
+	"call _snd_init_rel\n\t"
+	:
+	:"r"(rhl)
+	:
+);
+	EI();
+}
+
+/* フェードアウト */
+void fade(unsigned char speed, unsigned char max)
+{
+	DI();
+
+	register unsigned char ra __asm("a") = speed;
+	register unsigned char rb __asm("a") = max;
+
+__asm__ volatile(
+//	";ld	a,4\n\t"
+//	";ld	b,15\n\t"
+	"call _snd_fade\n\t"
+	:
+	:"r"(ra),"r"(rb)
+	:
+);
+	EI();
+}
+
 __attribute__((optnone)) int main(void)
 {
+	int i;
 	unsigned char old_jiffy;
-//	register unsigned short rhl __asm("hl");
 
 	DI();
 
 	play_bgm();
 
 	DI();
-
-//	rhl = *(volatile unsigned short *)(song_test);
-//	snd_init();
-__asm__ volatile(
-	"ld	hl,_song_test\n\t"
-//	";halt\n\t"
-	"call _snd_init_rel\n\t"
-	:
-	:
-	: "hl"
-);
-
 	set_int();
 
-	EI();
+	puts("\nSTART\n");
+	start_bgm(song_test);
 
-	for(;;){
-/*		while(old_jiffy == *jiffy);
+	for(i = 0; i < 500; ++i){
+		while(old_jiffy == *jiffy);
 		old_jiffy = *jiffy;
-		snd_update();*/
+//		snd_update();
 	}
+
+	fade(4,15);
+	puts("FADE\n");
+	for(i = 0; i < 500; ++i){
+		while(old_jiffy == *jiffy);
+		old_jiffy = *jiffy;
+//		snd_update();
+	}
+
+	puts("START\n");
+	start_bgm(song_test);
+	for(i = 0; i < 500; ++i){
+		while(old_jiffy == *jiffy);
+		old_jiffy = *jiffy;
+//		snd_update();
+	}
+
+	snd_stop();
+	puts("STOP\n");
+	for(i = 0; i < 100; ++i){
+		while(old_jiffy == *jiffy);
+		old_jiffy = *jiffy;
+//		snd_update();
+	}
+
+	puts("START\n");
+	start_bgm(song_test);
+	for(;;);
 
 	reset_int();
 
