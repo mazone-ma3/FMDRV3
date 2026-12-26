@@ -15,4 +15,6 @@ License: MIT-0（表記不要・改造自由の叩き台）
 
 ・[MSX](MSX)(Z80) llvm-z80使用
 
+・[PC-8801](PC88)(Z80) llvm-z80使用
+
 仕様・構想については[spec.txt](spec.txt)を参照してください。
