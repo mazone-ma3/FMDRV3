@@ -1,23 +1,23 @@
 ; =====================================================================
-; PSG似 FMユーザー音色テーブル（各8バイト：R#00..R#07）
+; 音量感調整済み PSG風 FMユーザー音色テーブル（各8バイト：R#00..R#07）
 ; =====================================================================
 _opll_tone_psg_like:
-        ; @0 既定：素直なPSGトーン風（変調控えめ・立ち上がり速め）
-        .byte   0x21, 0x21, 0x34, 0x00, 0xF2, 0xF1, 0x17, 0x18
+        ; @0 既定（パターンA：標準PSG風・バランス重視）
+        .byte   0x21, 0x21, 0x24-0x04*3, 0x00, 0xF2, 0xF0, 0x16, 0x17
 
 _opll_user_tone_ptrs:
-        .short  tone_psg_square_like
-        .short  tone_psg_pluck
-        .short  tone_psg_bass
+        .short  tone_psg_loud_mod
+        .short  tone_psg_half_wave
+        .short  tone_psg_pluck_bright
 
-; @16: 少し倍音を足した矩形波・リード風
-tone_psg_square_like:
-        .byte   0x21, 0x21, 0x26, 0x00, 0xF3, 0xF1, 0x16, 0x17
+; @16（パターンB：音量感アップ・微変調）
+tone_psg_loud_mod:
+        .byte   0x21, 0x21, 0x1C, 0x00, 0xF2, 0xF0, 0x06, 0x07
 
-; @17: 歯切れの良いPSGプラック／アルペジオ風
-tone_psg_pluck:
-        .byte   0x02, 0x01, 0x22, 0x00, 0xF5, 0xF2, 0x28, 0x29
+; @17（パターンC：半波整流 WF=1 で輪郭強調）
+tone_psg_half_wave:
+        .byte   0x21, 0x21, 0x20, 0x10, 0xF3, 0xF0, 0x06, 0x07
 
-; @18: 低音域向けの太めPSGベース風
-tone_psg_bass:
-        .byte   0x01, 0x01, 0x20, 0x01, 0xF2, 0xF1, 0x17, 0x18
+; @18（パターンD：短音・アルペジオ向け）
+tone_psg_pluck_bright:
+        .byte   0x22, 0x21, 0x1E, 0x00, 0xF4, 0xF0, 0x28, 0x18
