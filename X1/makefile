@@ -18,7 +18,7 @@ ASFLAGS  =  -filetype=obj -triple=z80
 LIBPATH= $(PREFIX)/lib/z80
 
 # 中間ファイル
-OBJS     = crt0.o $(TARGET).o snddrvx1.o song_test.o
+OBJS     = crt0.o $(TARGET).o snddrvx1.o song_test.o sndintx1.o
 
 # --- ルール ---
 
@@ -48,6 +48,7 @@ $(TARGET).o: $(TARGET).c
 crt0.o : crt0.s
 snddrvx1.o : snddrvx1.s
 sond_test.o : song_test.c
+sndintx1.o : sndintx1.s
 
 clean:
 	rm -f *.o *.d88 *.map *.bin *.elf

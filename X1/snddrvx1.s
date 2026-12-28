@@ -53,6 +53,7 @@ SONG_REL:       .byte   0               ; 0=絶対アドレス, 1=曲先頭相対オフセット
         .globl  _snd_update
         .globl  _snd_fade
         .globl  _hw_mute_all
+		.globl	snd_dbg_dump
 
         .extern _song_test
 
@@ -201,7 +202,7 @@ _snd_update:
         pop     de
         pop     hl
 
-		call _snd_dbg_dump
+;		call _snd_dbg_dump
 
         ret
 
@@ -1153,7 +1154,7 @@ _snd_dbg_dump:
         push    de
         push    hl
 
-        ld      hl, DBG_VRAM_BASE
+        ld      hl, DBG_VRAM_BASE+80
         ld      (DBG_LINE_PTR), hl
 
         xor     a
