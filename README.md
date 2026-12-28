@@ -19,6 +19,6 @@ License: MIT-0（表記不要・改造自由の叩き台）
 
 ・[X1](X1)(Z80) llvm-z80使用
 
-・[FM77AV](FM77AV) llvm-mc6809使用
+・[FM77AV](FM77AV)(6809) llvm-mc6809使用
 
 仕様・構想については[spec.txt](spec.txt)を参照してください。
