@@ -51,6 +51,47 @@ void wait_vsync(void)
 	while(!(inp(0x40) & 0x20));
 }
 
+/* 文字列出力 */
+void puts(const char *s) {
+}
+
+/* 演奏開始 */
+void start_bgm(const uint8_t song[])
+{
+	register short rhl __asm("hl") = (short)song;
+//	rhl = *(volatile unsigned short *)(song_test);
+//	snd_init();
+	DI();
+
+__asm__ volatile(
+//	";ld	hl,_song_test\n\t"
+	"call _snd_init_rel\n\t"
+	:
+	:"r"(rhl)
+	:
+);
+	EI();
+}
+
+/* フェードアウト */
+void fade(unsigned char speed, unsigned char max)
+{
+	DI();
+
+	register unsigned char ra __asm("a") = speed;
+	register unsigned char rb __asm("a") = max;
+
+__asm__ volatile(
+//	";ld	a,4\n\t"
+//	";ld	b,15\n\t"
+	"call _snd_fade\n\t"
+	:
+	:"r"(ra),"r"(rb)
+	:
+);
+	EI();
+}
+
 __attribute__((optnone)) int main(void)
 {
 	int i;
@@ -111,13 +152,13 @@ __attribute__((optnone)) int main(void)
 
 //	song_test_init();
 
-__asm__ volatile(
+/*__asm__ volatile(
 	"ld	hl,_song_test\n\t"
 	"call _snd_init_rel\n\t"
 	:
 	:
 	: "hl"
-);
+);*/
 
 
 /*	for(;;){
@@ -130,30 +171,38 @@ __asm__ volatile(
 #ifdef DEBUG
 	startint();
 
-/*	for(i = 0; i < 500; ++i){
-		wait_vsync();
-		snd_update();
-	}
-//	snd_fade(4, 15);
+	puts("\nSTART\n");
+	start_bgm(song_test);
+
 	for(i = 0; i < 500; ++i){
 		wait_vsync();
-		snd_update();
+//		snd_update();
 	}
 
-//	snd_init_rel(song_test);
+	fade(4,15);
+	puts("FADE\n");
 	for(i = 0; i < 500; ++i){
 		wait_vsync();
-		snd_update();
+//		snd_update();
 	}
-//	snd_stop();
-	for(i = 0; i < 500; ++i){
-		wait_vsync();
-		snd_update();
-	}*/
 
-	for(;;){
+	puts("START\n");
+	start_bgm(song_test);
+	for(i = 0; i < 500; ++i){
 		wait_vsync();
+//		snd_update();
 	}
+
+	snd_stop();
+	puts("STOP\n");
+	for(i = 0; i < 100; ++i){
+		wait_vsync();
+//		snd_update();
+	}
+
+	puts("START\n");
+	start_bgm(song_test);
+	for(;;);
 
 	stopint();
 	hw_mute_all();
