@@ -89,7 +89,7 @@ void fade(unsigned char speed, unsigned char max)
 	DI();
 
 	register unsigned char ra __asm("a") = speed;
-	register unsigned char rb __asm("a") = max;
+	register unsigned char rb __asm("b") = max;
 
 __asm__ volatile(
 //	";ld	a,4\n\t"
